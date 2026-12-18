@@ -27,13 +27,82 @@ button{border:0;border-radius:14px;background:linear-gradient(100deg,#7c3aed,#a8
 <section id="history" class="hidden"><h1>История</h1><p class="sub">Последние демо-попытки</p><div class="card" id="historyList">Операций пока нет</div></section>
 <nav class="tabs"><button class="tab active" data-page="upgrade">Апгрейд</button><button class="tab" data-page="inventory">Мои подарки</button><button class="tab" data-page="history">История</button></nav>
 </main>
-<script>
-const gifts=[{name:"Роза",emoji:"🌹",value:100},{name:"Плюшевый мишка",emoji:"🧸",value:180},{name:"Кристалл",emoji:"💎",value:300},{name:"Звезда",emoji:"🌟",value:500},{name:"Корона",emoji:"👑",value:800},{name:"Планета",emoji:"🪐",value:1200}];
-let source=null,target=null,history=[];
-function renderChoices(id,kind){document.getElementById(id).innerHTML=gifts.map((g,i)=>`<div class="gift" data-kind="${kind}" data-i="${i}"><span class="emoji">${g.emoji}</span><b>${g.name}</b><small>Демо · ${g.value}</small></div>`).join('')}
-renderChoices('source','source');renderChoices('target','target');
-document.addEventListener('click',e=>{const el=e.target.closest('.gift');if(!el)return;const g=gifts[+el.dataset.i];if(el.dataset.kind==='source')source=g;else target=g;document.querySelectorAll(`.gift[data-kind="${el.dataset.kind}"]`).forEach(x=>x.classList.remove('selected'));el.classList.add('selected');update()});
-function update(){document.getElementById('from').innerHTML=source?`<span class="emoji">${source.emoji}</span><b>${source.name}</b>`:'<span class="emoji">🎁</span><b>Выбери подарок</b>';document.getElementById('to').innerHTML=target?`<span class="emoji">${target.emoji}</span><b>${target.name}</b>`:'<span class="emoji">✨</span><b>Выбери цель</b>';let p=source&&target?Math.min(95,Math.max(5,Math.round(source.value/target.value*75))):null;document.getElementById('chance').textContent=p===null?'Демо-шанс: —':`Демо-шанс: ${p}%`;document.getElementById('upgradeBtn').disabled=!(source&&target&&source!==target);document.getElementById('result').classList.add('hidden')}
-document.getElementById('upgradeBtn').onclick=()=>{if(!source||!target||source===target)return;let win=Math.random()<Math.min(.95,Math.max(.05,source.value/target.value*.75));let r=win?target:source;history.unshift({from:source.name,to:target.name,won:win,result:r.name});document.getElementById('result').classList.remove('hidden');document.getElementById('result').innerHTML=`<div class="card"><div class="emoji">${win?'🎉':'💜'}</div><strong>${win?'Демо-апгрейд успешен!':'В этот раз не получилось'}</strong><p>${win?'Получен':'Остался'}: ${r.emoji} ${r.name}</p><div class="note">Это только случайная демонстрация интерфейса. Реальные подарки не менялись.</div></div>`;document.getElementById('historyList').innerHTML=history.map(x=>`<div class="history-row"><span>${x.from} → ${x.to}</span><b>${x.won?'Успех':'Неудача'}</b></div>`).join('');document.getElementById('inventoryList').textContent='Демо-инвентарь не связан с Telegram.'};
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['upgrade','inventory','history'].forEach(p=>document.getElementById(p).classList.toggle('hidden',p!==b.dataset.page))});
-</script></body></html>
+  <script>
+const gifts = [
+{name:"Роза",emoji:"🌹",value:100},
+{name:"Мишка",emoji:"🧸",value:180},
+{name:"Кристалл",emoji:"💎",value:300},
+{name:"Звезда",emoji:"🌟",value:500},
+{name:"Корона",emoji:"👑",value:800},
+{name:"Планета",emoji:"🪐",value:1200}
+];
+
+let source=null;
+let target=null;
+let history=[];
+
+function renderChoices(id,kind){
+document.getElementById(id).innerHTML=gifts.map((g,i)=>
+`<div class="gift" data-kind="${kind}" data-i="${i}">
+<span class="emoji">${g.emoji}</span>
+<b>${g.name}</b>
+<small>Демо · ${g.value}</small>
+</div>`).join('');
+}
+
+renderChoices('source','source');
+renderChoices('target','target');
+
+document.addEventListener('click',e=>{
+const el=e.target.closest('.gift');
+if(!el)return;
+const g=gifts[Number(el.dataset.i)];
+if(el.dataset.kind==='source')source=g;
+else target=g;
+document.querySelectorAll(
+.gift[data-kind="${el.dataset.kind}"]
+).forEach(x=>x.classList.remove('selected'));
+el.classList.add('selected');
+update();
+});
+
+function update(){
+document.getElementById('from').innerHTML=source
+?`${source.emoji} ${source.name}`:'🎁 Выбери подарок';
+document.getElementById('to').innerHTML=target
+?`${target.emoji} ${target.name}`:'✨ Выбери цель';
+document.getElementById('chance').textContent=
+source&&target?'Демо-режим':'Выбери подарки';
+document.getElementById('upgradeBtn').disabled=
+!(source&&target&&source!==target);
+document.getElementById('result').classList.add('hidden');
+}
+
+document.getElementById('upgradeBtn').onclick=()=>{
+if(!source||!target||source===target)return;
+history.unshift({from:source.name,to:target.name});
+document.getElementById('result').classList.remove('hidden');
+document.getElementById('result').innerHTML=
+`<div class="card">
+<div class="emoji">🎉</div>
+<strong>Демо-апгрейд выполнен!</strong>
+<p>Результат: ${target.emoji} ${target.name}</p>
+<div class="note">Это демонстрация. Реальные подарки не менялись.</div>
+</div>`;
+document.getElementById('historyList').innerHTML=
+history.map(x=>`<div class="history-row">${x.from} → ${x.to}</div>`).join('');
+document.getElementById('inventoryList').textContent=
+'Демо-инвентарь не связан с Telegram.';
+};
+
+document.querySelectorAll('.tab').forEach(b=>{
+b.onclick=()=>{
+document.querySelectorAll('.tab').forEach(x=>
+x.classList.toggle('active',x===b));
+['upgrade','inventory','history'].forEach(p=>
+document.getElementById(p).classList.toggle(
+'hidden',p!==b.dataset.page));
+};
+});
+</script>
+</body></html>
