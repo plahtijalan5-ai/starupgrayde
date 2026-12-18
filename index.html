@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>StarUpgrade</title>
+<style>
+:root{--bg:#090711;--panel:#151024;--panel2:#201638;--purple:#8b5cf6;--pink:#c084fc;--text:#f6f0ff;--muted:#a99bbd;--line:#33234c}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#241342 0,#090711 58%);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+.wrap{max-width:520px;margin:auto;padding:18px 15px 35px}.top{display:flex;justify-content:space-between;align-items:center;margin:5px 0 22px}.brand{font-weight:900;font-size:22px;letter-spacing:.3px}.brand span{color:#bd8cff}.balance{background:#211638;border:1px solid #49316a;border-radius:20px;padding:8px 12px;color:#e9d9ff;font-weight:700}
+h1{font-size:25px;margin:8px 0 5px}.sub{color:var(--muted);margin:0 0 18px}.card{background:linear-gradient(145deg,#1b1230,#110d1d);border:1px solid var(--line);border-radius:20px;padding:16px;margin:12px 0;box-shadow:0 10px 30px #0005}
+.section-title{font-weight:800;margin-bottom:12px}.items{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.gift{border:1px solid #392653;background:#1a1328;border-radius:14px;padding:11px 5px;text-align:center;cursor:pointer;min-height:104px}.gift.selected{border:2px solid var(--purple);background:#2a1944;box-shadow:0 0 18px #8b5cf644}.emoji{font-size:29px;display:block;margin-bottom:5px}.gift b{font-size:12px;display:block}.gift small{color:var(--muted);font-size:11px}
+.arena{display:grid;grid-template-columns:1fr 34px 1fr;align-items:center;gap:6px;text-align:center;padding:14px 0}.slot{background:#1b132a;border:1px dashed #684a8e;border-radius:16px;padding:17px 5px;min-height:115px}.slot .emoji{font-size:36px}.arrow{font-size:22px;color:#c49aff}
+button{border:0;border-radius:14px;background:linear-gradient(100deg,#7c3aed,#a855f7);color:white;font-weight:850;font-size:15px;padding:15px;width:100%;cursor:pointer;box-shadow:0 7px 20px #7c3aed44}button:disabled{opacity:.45;cursor:not-allowed}.chance{text-align:center;color:#d9c3ff;font-weight:700;margin:10px 0 14px}.note{font-size:12px;color:var(--muted);line-height:1.45;margin-top:12px}.tabs{display:flex;gap:8px;margin:18px 0}.tab{flex:1;background:#171023;color:#bba9d1;border:1px solid var(--line);padding:11px 5px;border-radius:12px;font-size:12px}.tab.active{background:#342052;color:white;border-color:#8b5cf6}.hidden{display:none}.result{text-align:center;padding:10px}.result strong{font-size:19px}.history-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #30213f;color:#e7dcf3;font-size:13px}
+</style>
+</head>
+<body><main class="wrap">
+<header class="top"><div class="brand">★ Star<span>Upgrade</span></div><div class="balance">★ 1 000 demo</div></header>
+<section id="upgrade">
+<h1>Апгрейд подарков</h1><p class="sub">Выбери подарок и цель для демонстрации</p>
+<div class="card"><div class="section-title">1. Твой подарок</div><div class="items" id="source"></div></div>
+<div class="card"><div class="section-title">2. Подарок-цель</div><div class="items" id="target"></div></div>
+<div class="card"><div class="arena"><div class="slot" id="from"><span class="emoji">🎁</span><b>Выбери подарок</b></div><div class="arrow">➜</div><div class="slot" id="to"><span class="emoji">✨</span><b>Выбери цель</b></div></div><div class="chance" id="chance">Демо-шанс: —</div><button id="upgradeBtn" disabled>ПОПРОБОВАТЬ АПГРЕЙД</button><div class="note">Демонстрация: результат случайный, настоящие Telegram-подарки и Stars не используются. Ничего ценного поставить или потерять нельзя.</div></div>
+<div class="result hidden" id="result"></div>
+</section>
+<section id="inventory" class="hidden"><h1>Мои подарки</h1><p class="sub">Демонстрационная коллекция</p><div class="card" id="inventoryList">Пока пусто</div></section>
+<section id="history" class="hidden"><h1>История</h1><p class="sub">Последние демо-попытки</p><div class="card" id="historyList">Операций пока нет</div></section>
+<nav class="tabs"><button class="tab active" data-page="upgrade">Апгрейд</button><button class="tab" data-page="inventory">Мои подарки</button><button class="tab" data-page="history">История</button></nav>
+</main>
+<script>
+const gifts=[{name:"Роза",emoji:"🌹",value:100},{name:"Плюшевый мишка",emoji:"🧸",value:180},{name:"Кристалл",emoji:"💎",value:300},{name:"Звезда",emoji:"🌟",value:500},{name:"Корона",emoji:"👑",value:800},{name:"Планета",emoji:"🪐",value:1200}];
+let source=null,target=null,history=[];
+function renderChoices(id,kind){document.getElementById(id).innerHTML=gifts.map((g,i)=>`<div class="gift" data-kind="${kind}" data-i="${i}"><span class="emoji">${g.emoji}</span><b>${g.name}</b><small>Демо · ${g.value}</small></div>`).join('')}
+renderChoices('source','source');renderChoices('target','target');
+document.addEventListener('click',e=>{const el=e.target.closest('.gift');if(!el)return;const g=gifts[+el.dataset.i];if(el.dataset.kind==='source')source=g;else target=g;document.querySelectorAll(`.gift[data-kind="${el.dataset.kind}"]`).forEach(x=>x.classList.remove('selected'));el.classList.add('selected');update()});
+function update(){document.getElementById('from').innerHTML=source?`<span class="emoji">${source.emoji}</span><b>${source.name}</b>`:'<span class="emoji">🎁</span><b>Выбери подарок</b>';document.getElementById('to').innerHTML=target?`<span class="emoji">${target.emoji}</span><b>${target.name}</b>`:'<span class="emoji">✨</span><b>Выбери цель</b>';let p=source&&target?Math.min(95,Math.max(5,Math.round(source.value/target.value*75))):null;document.getElementById('chance').textContent=p===null?'Демо-шанс: —':`Демо-шанс: ${p}%`;document.getElementById('upgradeBtn').disabled=!(source&&target&&source!==target);document.getElementById('result').classList.add('hidden')}
+document.getElementById('upgradeBtn').onclick=()=>{if(!source||!target||source===target)return;let win=Math.random()<Math.min(.95,Math.max(.05,source.value/target.value*.75));let r=win?target:source;history.unshift({from:source.name,to:target.name,won:win,result:r.name});document.getElementById('result').classList.remove('hidden');document.getElementById('result').innerHTML=`<div class="card"><div class="emoji">${win?'🎉':'💜'}</div><strong>${win?'Демо-апгрейд успешен!':'В этот раз не получилось'}</strong><p>${win?'Получен':'Остался'}: ${r.emoji} ${r.name}</p><div class="note">Это только случайная демонстрация интерфейса. Реальные подарки не менялись.</div></div>`;document.getElementById('historyList').innerHTML=history.map(x=>`<div class="history-row"><span>${x.from} → ${x.to}</span><b>${x.won?'Успех':'Неудача'}</b></div>`).join('');document.getElementById('inventoryList').textContent='Демо-инвентарь не связан с Telegram.'};
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['upgrade','inventory','history'].forEach(p=>document.getElementById(p).classList.toggle('hidden',p!==b.dataset.page))});
+</script></body></html>
